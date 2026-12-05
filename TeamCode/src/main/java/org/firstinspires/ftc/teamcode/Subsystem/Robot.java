@@ -10,8 +10,8 @@ import java.util.List;
 
 public class Robot {
     // Subsystems
-    public DriveSubSystem drive = new DriveSubSystem();
-    public intakeSubsystem intake = new intakeSubsystem();
+    public DriveSubsystem drive = new DriveSubsystem();
+    //public intakeSubsyste intake = new intakeSubsystem();
     //public TwoShooterSubsystem shooter = new TwoShooterSubsystem();
 
     // Hardware Hubs for Bulk Reads
@@ -24,7 +24,7 @@ public class Robot {
         // Initialize Drive Subsystem
         drive.initialize(hwMap);
         // Initialize Intake Subsystem
-        intake.initialize(hwMap);
+        //intake.initialize(hwMap);
         // Initialize Shooter Subsystem
         //shooter.initialize(hwMap);
         // Set up Bulk Reads for all REV Hubs

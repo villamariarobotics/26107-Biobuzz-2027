@@ -13,8 +13,6 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.utils.PIDController;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -119,6 +117,7 @@ public class DriveSubsystem {
             x = x/2;
             y = y/2;
         }
+    }
         @SuppressLint("DefaultLocale")
         public void logMotorCurrent() {
             double flC = fl.getCurrent(CurrentUnit.AMPS);
