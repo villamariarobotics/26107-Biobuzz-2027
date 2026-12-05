@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.Subsystem;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class intakeSubsystem {
     private DcMotor intakeMotor, transferMotor;
@@ -11,13 +10,13 @@ public class intakeSubsystem {
     //it's a number
     public static double intakeSpeed = 0.5;
 
-    public void initialize(HardwareMap hwMap){
-        intakeMotor = hwMap.get(DcMotor.class, "intakeMotor");
+    public void initialize(com.qualcomm.robotcore.hardware.HardwareMap hwMap){
+        intakeMotor = hwMap.get(DcMotor.class,"intakeMotor");
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         intakeMotor.setDirection(DcMotorEx.Direction.FORWARD);
 
-        transferMotor = hwMap.get(DcMotor.class, "transferMotor");
+        transferMotor = hwMap.get(DcMotor.class,"transferMotor");
         transferMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         transferMotor.setDirection(DcMotorEx.Direction.FORWARD);
@@ -39,8 +38,8 @@ public class intakeSubsystem {
     }
 
     public void runTransfer(){
-        transferServoPollen.setPower(1);
-        transferServoNectar.setPower(1);
+        transferServoPollen.setPower(-1);
+        transferServoNectar.setPower(-1);
         transferMotor.setPower(1);
     }
 

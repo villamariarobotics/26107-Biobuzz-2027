@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.Subsystem;
 
+import android.annotation.SuppressLint;
+
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.configurables.annotations.Sorter;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
@@ -27,7 +29,7 @@ public class DriveSubsystem {
     private final ElapsedTime visionTimer = new ElapsedTime();
     private double lastKnownTx = 0;
     private double lastKnownTy = 0;
-    /* for limelight that i'm not touching for now
+    /* for limelight, i'm not touching for now
     private double targetHeading = 0;
     private boolean isLocking = false;
     public boolean acceleration = false;
@@ -38,16 +40,11 @@ public class DriveSubsystem {
     public boolean acceleration = false;
 
     // Configuration Constants (Static for @Configurable) aka, no idea, read what it does ig and good luck
-    @Sorter(sort = 0)
-    public static boolean FieldOriented = false; // is field oriented enabled
-    @Sorter(sort = 1)
-    public static double kP = 0.04, kI = 0.0, kD = 0.0005;  // pid control constants
-    @Sorter(sort = 4)
-    public static double ROT_TOLERANCE_DEG = 2; // is pid within the tolerance (no wiggle)
-    @Sorter(sort = 5)
-    public static double MIN_ROT_POWER = 0.01; // minimum rotation power to overcome friction
-    @Sorter(sort = 6)
-    public static double VISION_TIMEOUT_MS = 150; // how long to keep using last known target
+    @Sorter(sort = 0) public static boolean FieldOriented = false; // is field oriented enabled
+    @Sorter(sort = 1) public static double kP = 0.04, kI = 0.0, kD = 0.0005;  // pid control constants
+    @Sorter(sort = 4) public static double ROT_TOLERANCE_DEG = 2; // is pid within the tolerance (no wiggle)
+    @Sorter(sort = 5) public static double MIN_ROT_POWER = 0.01; // minimum rotation power to overcome friction
+    @Sorter(sort = 6) public static double VISION_TIMEOUT_MS = 150; // how long to keep using last known target
 
     public void initialize(HardwareMap hwMap) {
         // Motor Setup
@@ -105,8 +102,7 @@ public class DriveSubsystem {
         bl.setPower((y - x + rx) * scale);
         br.setPower((y + x - rx) * scale);
     }
-
-    // driving stuff for gamepad, reads the inputs and do the stuff
+// driving stuff for gamepad, reads the inputs and do the stuff
     public void gamepadDrive(Gamepad controller) {
         // Get raw values and apply deadband/cubing
         double rawX = (Math.abs(controller.left_stick_x) > 0.05) ? controller.left_stick_x : 0;
@@ -118,50 +114,48 @@ public class DriveSubsystem {
         double y = Math.pow(rawY, 3);
         double rx = Math.pow(rawRx, 3);
         if (acceleration) {
-            x = x / 2;
-            y = y / 2;
+            x = x/2;
+            y = y/2;
         }
     }
-    /*@SuppressLint("DefaultLocale");*/
+        @SuppressLint("DefaultLocale")
+        public void logMotorCurrent() {
+            double flC = fl.getCurrent(CurrentUnit.AMPS);
+            double frC = fr.getCurrent(CurrentUnit.AMPS);
+            double blC = bl.getCurrent(CurrentUnit.AMPS);
+            double brC = br.getCurrent(CurrentUnit.AMPS);
 
-    public void logMotorCurrent() {
-        double flC = fl.getCurrent(CurrentUnit.AMPS);
-        double frC = fr.getCurrent(CurrentUnit.AMPS);
-        double blC = bl.getCurrent(CurrentUnit.AMPS);
-        double brC = br.getCurrent(CurrentUnit.AMPS);
+            double totalCurr = flC + frC + blC + brC;
 
-        double totalCurr = flC + frC + blC + brC;
+            // Log individual for debug diagnostics
+            TelemetryUtils.debug("FL/FR Amps", String.format("%.1f / %.1f", flC, frC));
+            TelemetryUtils.debug("BL/BR Amps", String.format("%.1f / %.1f", blC, brC));
+            TelemetryUtils.addData("Total Drive Amps", totalCurr);
 
-        // Log individual for debug diagnostics
-        TelemetryUtils.debug("FL/FR Amps", String.format("%.1f / %.1f", flC, frC));
-        TelemetryUtils.debug("BL/BR Amps", String.format("%.1f / %.1f", blC, brC));
-        TelemetryUtils.addData("Total Drive Amps", totalCurr);
+            // Check for whole-robot stall (Average)
+            if ((totalCurr / 4.0) > 8.0) {
+                TelemetryUtils.addData("WARNING", "ROBOT STALL DETECTED");
+            }
 
-        // Check for whole-robot stall (Average)
-        if ((totalCurr / 4.0) > 8.0) {
-            TelemetryUtils.addData("WARNING", "ROBOT STALL DETECTED");
+            // Check for single-motor failure (Individual)
+            // If one motor is significantly higher than the average, it's a mechanical bind
+            if (flC > 10.0 || frC > 10.0 || blC > 10.0 || brC > 10.0) {
+                TelemetryUtils.addData("CRITICAL", "SINGLE MOTOR OVERLOAD");
+            }
+        }
+        public double angleWrap(double degrees) {
+            while (degrees > 180) degrees -= 360;
+            while (degrees < -180) degrees += 360;
+            return degrees;
         }
 
-        // Check for single-motor failure (Individual)
-        // If one motor is significantly higher than the average, it's a mechanical bind
-        if (flC > 10.0 || frC > 10.0 || blC > 10.0 || brC > 10.0) {
-            TelemetryUtils.addData("CRITICAL", "SINGLE MOTOR OVERLOAD");
+        public double getHeading() {
+            // Get heading from pinpoint odometry in radians
+            return odo.getPosition().getHeading(AngleUnit.RADIANS);
         }
-    }
 
-    public double angleWrap(double degrees) {
-        while (degrees > 180) degrees -= 360;
-        while (degrees < -180) degrees += 360;
-        return degrees;
-    }
+        public void resetHeading() {
+            odo.resetPosAndIMU(); // Resets pinpoint heading to 0
 
-    public double getHeading() {
-        // Get heading from pinpoint odometry in radians
-        return odo.getPosition().getHeading(AngleUnit.RADIANS);
-    }
-
-    public void resetHeading() {
-        odo.resetPosAndIMU(); // Resets pinpoint heading to 0
-
-    }
+        }
 }

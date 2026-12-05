@@ -1,16 +1,18 @@
 package org.firstinspires.ftc.teamcode.Subsystem;
 
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.utils.TelemetryUtils;
+
 import java.util.List;
 
 public class Robot {
     // Subsystems
     public DriveSubsystem drive = new DriveSubsystem();
-    public intakeSubsystem intake = new intakeSubsystem();
-    /*public doubleShooterSubsystem shooter = new doubleShooterSubsystem();*/
+    //public intakeSubsyste intake = new intakeSubsystem();
+    //public TwoShooterSubsystem shooter = new TwoShooterSubsystem();
 
     // Hardware Hubs for Bulk Reads
     private List<LynxModule> allHubs;
@@ -22,9 +24,9 @@ public class Robot {
         // Initialize Drive Subsystem
         drive.initialize(hwMap);
         // Initialize Intake Subsystem
-        intake.initialize(hwMap);
+        //intake.initialize(hwMap);
         // Initialize Shooter Subsystem
-        /*shooter.initialize(hwMap);*/
+        //shooter.initialize(hwMap);
         // Set up Bulk Reads for all REV Hubs
         allHubs = hwMap.getAll(LynxModule.class);
         for (LynxModule hub : allHubs) {
